@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Choose Your Controller</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23e5383b' d='M0 3h8v5H0z'/><path fill='%23ffd166' d='M3 3h2v5H3zM1 1h2v2H1zM5 1h2v2H5z'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #10233f; --night-deep: #0a1730; --snow: #eef5fa; --ice: #cfe0ec;
+    --ink: #14233b; --gold: #ffd166; --red: #d92f3a; --pine: #1d7a55;
+    --title: "Press Start 2P", ui-monospace, monospace;
+    --body: "Chakra Petch", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--night-deep); }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+    color: var(--snow); font: 500 1.15rem/1.45 var(--body);
+    background: linear-gradient(var(--night-deep), var(--night) 60%, #24507a) fixed;
+  }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .lights { display: block; width: 100%; height: 74px; position: relative; }
+  .lights .bulb { animation: blink 2.4s steps(1) infinite; }
+  .lights .bulb:nth-child(3n) { animation-delay: -.8s; }
+  .lights .bulb:nth-child(3n+1) { animation-delay: -1.6s; }
+  @keyframes blink { 0%, 66% { opacity: 1; } 67%, 100% { opacity: .35; } }
+
+  main { position: relative; flex: 1; width: min(1120px, 100%); margin: 0 auto; padding: 20px 20px 48px; }
+  h1, h2 { font-family: var(--title); font-weight: 400; line-height: 1.5; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(1.25rem, 4.6vw, 2.35rem); text-shadow: 0 4px 0 var(--red); }
+  p { margin: 0; }
+  .intro { text-align: center; margin-bottom: 32px; }
+  .intro p { margin-top: 14px; font-size: 1.35rem; color: var(--ice); }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 4px solid var(--gold); outline-offset: 4px; }
+
+  /* Player select */
+  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 720px; margin: 0 auto; }
+  .player {
+    border: 0; padding: 24px 12px; background: var(--snow); color: var(--ink);
+    box-shadow: 0 8px 0 var(--side); display: grid; justify-items: center; align-content: start; gap: 16px;
+  }
+  .player:hover { transform: translateY(-4px); box-shadow: 0 12px 0 var(--side); }
+  .player:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--side); }
+  .player svg { width: min(150px, 70%); height: auto; }
+  .player strong { font: 400 clamp(.85rem, 3.4vw, 1.3rem)/1.4 var(--title); }
+  .player small { font-size: 1.1rem; min-height: 1.4em; }
+
+  /* Controller select */
+  .bar { display: flex; justify-content: center; margin-bottom: 20px; }
+  .link { background: none; border: 0; padding: 10px 14px; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px 20px; list-style: none; margin: 0; padding: 0; }
+  .card {
+    position: relative; width: 100%; height: 100%; border: 0; padding: 18px 14px 14px; color: var(--ink);
+    background: linear-gradient(#f5fafd, #cddfeb); box-shadow: 0 6px 0 #7fa3bf; text-align: center;
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 0 var(--gold); }
+  .card:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--gold); }
+  .card svg { width: 100%; max-width: 230px; height: auto; display: block; margin: 0 auto 10px; }
+  .card b { display: block; font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .card span { display: block; font-size: 1.08rem; color: #3d5470; }
+  .card .soon { color: #a3212b; }
+  .card.mine { box-shadow: 0 6px 0 var(--pine), 0 0 0 4px var(--pine); }
+  .card.mine::before {
+    content: "Your pick"; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--pine); color: #fff; padding: 2px 12px; white-space: nowrap;
+  }
+
+  /* Confirm box */
+  dialog {
+    width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 0; padding: 28px 24px 24px;
+    background: linear-gradient(#f8fcfe, #cfe0ec); color: var(--ink); text-align: center; box-shadow: 0 0 0 6px var(--red), 0 0 0 12px #fff;
+  }
+  dialog::backdrop { background: rgba(6, 14, 30, .82); }
+  dialog svg { width: min(380px, 86%); height: auto; display: block; margin: 0 auto 18px; }
+  dialog h2 { font-size: clamp(1rem, 4.2vw, 1.4rem); }
+  dialog p { margin-top: 12px; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 22px; }
+  .btn { border: 0; padding: 12px 22px; font-size: 1.3rem; font-weight: 700; min-height: 52px; }
+  .btn.go { background: var(--red); color: #fff; box-shadow: 0 5px 0 #8d1620; }
+  .btn.alt { background: #fff; color: var(--ink); box-shadow: 0 5px 0 #8fabc0; }
+  .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
+  .btn:disabled { opacity: .65; cursor: wait; }
+  .problem { color: #a3212b; font-weight: 700; }
+  .won svg { animation: hop .5s steps(4) 3; }
+  @keyframes hop { 50% { transform: translateY(-16px); } }
+
+  .test { position: relative; background: var(--gold); color: var(--ink); text-align: center; padding: 8px 16px; font-size: 1.1rem; }
+  .ground { position: relative; background: var(--snow); padding: 0 16px 14px; display: flex; align-items: flex-end; justify-content: space-between; color: var(--ink); }
+  .ground .deco { display: flex; align-items: flex-end; gap: 14px; margin-top: -66px; }
+  .ground .deco svg { display: block; height: auto; width: 76px; }
+  .ground .deco svg.small { width: 44px; }
+  .ground .link { padding: 14px 8px 4px; }
+
+  @media (max-width: 560px) {
+    main { padding: 12px 14px 90px; }
+    .players { gap: 14px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
+    .card { padding: 14px 8px 10px; }
+    .card b { font-size: 1.2rem; }
+    .card span { font-size: 1rem; }
+    .ground .deco { gap: 6px; }
+    .ground .deco svg { width: 60px; }
+    .ground .deco svg.small { width: 34px; }
+    .actions .btn { flex: 1 1 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<p class="test" id="test" hidden>Test mode: picks are not being sent yet.</p>
+<svg class="lights" id="lights" aria-hidden="true"></svg>
+
+<main>
+  <section id="who">
+    <div class="intro">
+      <h1>Choose your player</h1>
+      <p>There's a new PS5 controller with your name on it.</p>
+    </div>
+    <div class="players" id="players"></div>
+  </section>
+
+  <section id="pick" hidden>
+    <div class="intro">
+      <h1 id="pickTitle" tabindex="-1" style="outline:0"></h1>
+      <p id="pickNote"></p>
+    </div>
+    <div class="bar"><button class="link" id="swap" type="button"></button></div>
+    <ul class="grid" id="grid"></ul>
+  </section>
+</main>
+
+<footer class="ground">
+  <div class="deco" id="decoL" aria-hidden="true"></div>
+  <button class="link" id="sound" type="button" aria-pressed="true">Sound: on</button>
+  <div class="deco" id="decoR" aria-hidden="true"></div>
+</footer>
+
+<dialog id="box" aria-labelledby="boxTitle">
+  <div id="boxArt"></div>
+  <h2 id="boxTitle"></h2>
+  <div id="boxText" aria-live="polite"></div>
+  <div class="actions" id="boxActions"></div>
+</dialog>
+
+<script>
+/* ============ SETTINGS ============ */
+
+// Get a free key at https://web3forms.com (it is emailed to you) and paste it here.
+// Picks go to the address that requested the key. The key is meant to be public.
+// While this is empty the page runs in test mode and sends nothing.
+const WEB3FORMS_KEY = "fe38b08a-dda4-406d-8f6f-6a887dfa0749";
+
+const GIVER = "Rick";
+
+const PLAYERS = [
+  { id: "madison", name: "Madison", sprite: "reindeer", side: "#d92f3a" },
+  { id: "hunter",  name: "Hunter",  sprite: "snowman",  side: "#1d7a55" }
+];
+
+// To drop a color that sells out, delete its line.
+// body: one color, or a top-to-bottom gradient. mid: center and inner grips. pad: touchpad.
+// btn: buttons. ink: symbols on the buttons. trig: shoulder buttons.
+const FEB = "Out February 4";
+const COLORS = [
+  { name: "Flare Orange",    look: "See-through", soon: FEB, body: ["#ff4a35", "#f5251c"], mid: "#e01713", pad: "#ff6a58", btn: "#d9201a", ink: "#ffd9d2", trig: "#d31a15", clear: true },
+  { name: "Emerald Green",   look: "See-through", soon: FEB, body: ["#0d5a55", "#06756a"], mid: "#07564f", pad: "#0a3a3b", btn: "#063f3d", ink: "#9fe6d8", trig: "#07403e", clear: true },
+  { name: "Graphite Gray",   look: "See-through", soon: FEB, body: ["#2a3552", "#1d2740"], mid: "#28304a", pad: "#161e33", btn: "#121a2c", ink: "#b9c6e4", trig: "#18203a", clear: true },
+  { name: "Techno Red",      look: "Neon fade", body: ["#0c0607", "#2a0507 22%", "#e8121d 52%", "#f5141f"], mid: "#d90f1a", midTop: "#5d070c", pad: "#070707", btn: "#0b0b0c", ink: "#ff5a62", trig: "#0c0c0d", stick: "#ff3a43" },
+  { name: "Remix Green",     look: "Neon fade", body: ["#070a04", "#1d2a07 22%", "#8fc91d 52%", "#a5e028"], mid: "#8cc61e", midTop: "#334a0a", pad: "#070707", btn: "#0b0b0c", ink: "#c1f24d", trig: "#0c0c0d", stick: "#b6ea45" },
+  { name: "Rhythm Blue",     look: "Neon fade", body: ["#04080c", "#06273a 22%", "#07a9ec 52%", "#12bfff"], mid: "#08a8ea", midTop: "#07435f", pad: "#070707", btn: "#0b0b0c", ink: "#5cd3ff", trig: "#0c0c0d", stick: "#43cbff" },
+  { name: "Chroma Indigo",   look: "Color-shift shimmer", body: ["#3f5df0", "#4034c8 45%", "#2b0d78"], mid: "#30235c", pad: "#4a76ff", btn: "#22206e", ink: "#a9b8ff", trig: "#2f3fc0" },
+  { name: "Chroma Teal",     look: "Color-shift shimmer", body: ["#4fae74", "#16806f 45%", "#0a4f5e"], mid: "#0d4a4c", pad: "#6fc27c", btn: "#0c5058", ink: "#a5ecd0", trig: "#1d7463" },
+  { name: "Chroma Pearl",    look: "Color-shift shimmer", body: ["#f4eff8", "#e6e3ee 50%", "#e9dfe6"], mid: "#d9d6e2", pad: "#ece4f3", btn: "#f3f0f7", ink: "#8d89a0", trig: "#d3d0dd", stick: "#efedf4" },
+  { name: "Galactic Purple", look: "Classic", body: "#5227ab", mid: "#17161c", pad: "#5a2db8", btn: "#4a22a0", ink: "#c3adf5", trig: "#17161c" },
+  { name: "Starlight Blue",  look: "Classic", body: "#55b4f5", mid: "#17181c", pad: "#62bdf9", btn: "#6cc3fb", ink: "#1d5d94", trig: "#17181c" },
+  { name: "Cosmic Red",      look: "Classic", body: "#b0194a", mid: "#17161a", pad: "#ba1f51", btn: "#a21343", ink: "#ffb3c9", trig: "#17161a" },
+  { name: "Gray Camouflage", look: "Camo", body: "#6d6a68", mid: "#1a1a1b", pad: "#6d6a68", btn: "#1d1d1e", ink: "#c9c5c0", trig: "#1a1a1b", camo: true },
+  { name: "Sterling Silver", look: "Metallic", body: ["#b3bccb", "#959fb0 50%", "#a5afbf"], mid: "#1a1b20", pad: "#aab4c4", btn: "#262a33", ink: "#d5dbe6", trig: "#1a1b20" },
+  { name: "Midnight Black",  look: "Classic", body: "#232326", mid: "#131315", pad: "#2a2a2e", btn: "#17171a", ink: "#a2a2aa", trig: "#0e0e10" },
+  { name: "White",           look: "Classic", body: ["#ffffff", "#e6e9f0"], mid: "#17181c", pad: "#f7f8fb", btn: "#f3f5f9", ink: "#767d8b", trig: "#17181c" }
+];
+
+/* ============ DRAWING ============ */
+
+const $ = id => document.getElementById(id);
+let uid = 0;
+
+function controller(c) {
+  const u = "c" + (++uid);
+  const stops = list => list.map((s, i) => {
+    const [color, at] = s.split(" ");
+    return `<stop offset="${at || (i ? "100%" : "0%")}" stop-color="${color}"/>`;
+  }).join("");
+  const bodyList = Array.isArray(c.body) ? c.body : [c.body, c.body];
+  const midList = [c.midTop || c.mid, c.mid + " 45%", c.mid];
+  const shell = "M70 28C90 14 130 14 160 12C200 8 340 8 380 12C410 14 450 14 470 28C495 70 530 170 537 240C540 300 522 342 494 350C482 354 472 356 462 357C448 325 432 270 408 246C400 238 390 235 375 235L165 235C150 235 140 238 132 246C108 270 92 325 78 357C68 356 58 354 46 350C18 342 0 300 3 240C10 170 45 70 70 28Z";
+  const center = "M172 104C176 150 130 165 110 200C85 245 60 320 48 351C58 354 68 356 78 357C92 325 108 270 132 246C140 238 150 235 165 235L375 235C390 235 400 238 408 246C432 270 448 325 462 357C472 356 482 354 492 351C480 320 455 245 430 200C410 165 364 150 368 104Z";
+  const pad = "M160 13C200 9 340 9 380 13L364 104C362 118 354 124 344 124L196 124C186 124 178 118 176 104Z";
+  const petal = "M-15-40q0-5 5-5h20q5 0 5 5v15l-15 15l-15-15z";
+  const stick = c.stick || "#26262a";
+  const stickBase = c.stick ? c.mid : "#0f0f11";
+  const edge = "rgba(10,20,40,.35)";
+  const camo = `<pattern id="${u}k" width="120" height="96" patternUnits="userSpaceOnUse"><rect width="120" height="96" fill="#77736f"/>
+    <path fill="#3b3937" d="M0 10h24v-10h22v16h16v14H38v12H14V30H0zM72 40h30v12h18v18H96v12H78V66H64V52h8zM20 66h22v14h14v16H30V84H20z"/>
+    <path fill="#a39e98" d="M66 6h26v12h16v12H82V20H66zM40 46h16v16H40zM0 52h14v16H0zM96 86h20v10H96z"/></pattern>`;
+  const circuits = `<g clip-path="url(#${u}s)" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3">
+    <path d="M20 250h34v-40h26M30 290h30v-30M40 180h30v-26M520 250h-34v-40h-26M510 290h-30v-30M500 180h-30v-26M196 34h60v24h40v-24h50M200 84h44v20h70v-24h36M120 28v22M420 28v22"/>
+    <path d="${shell}" stroke-width="9" stroke-opacity=".3"/></g>`;
+  return `<svg viewBox="-4 -6 548 372" role="img" aria-label="${c.name} controller">
+    <defs>
+      <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1">${stops(bodyList)}</linearGradient>
+      <linearGradient id="${u}m" x1="0" y1="0" x2="0" y2="1">${stops(midList)}</linearGradient>
+      <linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+      <clipPath id="${u}s"><path d="${shell}"/></clipPath>${c.camo ? camo : ""}
+    </defs>
+    <path d="M66 34C70 8 90 0 142 2V24ZM474 34C470 8 450 0 398 2V24Z" fill="${c.trig}"/>
+    <path d="${shell}" fill="url(#${u}${c.camo ? "k" : "b"})" stroke="${edge}" stroke-width="3"/>
+    <path d="${center}" fill="url(#${u}m)"/>
+    <path d="${pad}" fill="${c.camo ? `url(#${u}k)` : c.pad}" stroke="${edge}" stroke-width="2"/>
+    ${c.clear ? circuits : ""}
+    <path d="${shell}" fill="url(#${u}g)"/>
+    <path d="M157 24L173 104C175 118 184 127 196 127M383 24L367 104C365 118 356 127 344 127" fill="none" stroke="#2f62ff" stroke-width="5" stroke-linecap="round"/>
+    <g fill="${c.btn}" stroke="${c.ink}" stroke-opacity=".55" stroke-width="2">
+      <g transform="translate(103 106)">${[0, 90, 180, 270].map(r => `<path d="${petal}" transform="rotate(${r})"/>`).join("")}</g>
+      <rect x="138" y="38" width="13" height="25" rx="6.5"/><rect x="389" y="38" width="13" height="25" rx="6.5"/>
+      <circle cx="435" cy="66" r="18"/><circle cx="475" cy="106" r="18"/><circle cx="435" cy="146" r="18"/><circle cx="395" cy="106" r="18"/>
+    </g>
+    <g fill="none" stroke="${c.ink}" stroke-width="3">
+      <path d="M435 56l9.5 16h-19z"/><circle cx="475" cy="106" r="9"/><path d="M428 139l14 14m0-14l-14 14M387 98h16v16h-16z"/>
+    </g>
+    ${[184, 356].map(x => `<circle cx="${x}" cy="178" r="35" fill="${stickBase}" stroke="rgba(255,255,255,.16)" stroke-width="2"/><circle cx="${x}" cy="178" r="27" fill="${stick}" stroke="rgba(0,0,0,.3)" stroke-width="3"/><circle cx="${x}" cy="178" r="17" fill="rgba(0,0,0,.14)"/>`).join("")}
+    <g fill="#000" fill-opacity=".45"><circle cx="252" cy="142" r="3"/><circle cx="264" cy="142" r="3"/><circle cx="276" cy="142" r="3"/><circle cx="288" cy="142" r="3"/><circle cx="258" cy="151" r="3"/><circle cx="270" cy="151" r="3"/><circle cx="282" cy="151" r="3"/><rect x="256" y="204" width="28" height="7" rx="3.5"/></g>
+    <path d="M270 163l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#ffd166"/>
+  </svg>`;
+}
+
+const PALETTE = { b: "#6b4226", n: "#a86f3f", k: "#14233b", r: "#d92f3a", w: "#ffffff", o: "#f28c28", g: "#1d7a55", l: "#2fa572", y: "#ffd166", s: "#a9c4d8" };
+const SPRITES = {
+  reindeer: ["b..b....b..b", "bb.b....b.bb", ".bbb....bbb.", "..b......b..", ".nnnnnnnnnn.", "nnnnnnnnnnnn", "..nknnnnkn..", "..nnnnnnnn..", "..nnnrrnnn..", "...nnrrnn...", "....nnnn....", "..rrrrrrrr..", "..rryrryrr.."],
+  snowman:  ["....kkkk....", "....kkkk....", "....rrrr....", "..kkkkkkkk..", "...swwwws...", "...wkwwkw...", "...wwoooo...", "...swwwws...", "..gggggggg..", "..swwggwws..", ".swwwwkwwws.", ".swwwwwwwws.", "..swwwkwws.."],
+  tree:     [".....yy.....", ".....yy.....", "....gggg....", "...glggrg...", "..ggggglgg..", "...grgggg...", "..gggglggg..", ".glgggggrgg.", "..ggyggggg..", ".gggggglggg.", "gglgrgggggyg", ".....bb.....", ".....bb....."],
+  gift:     [".yy..yy.", "..yyyy..", "rrryyrrr", "rrryyrrr", ".rryyrr.", ".rryyrr.", ".rryyrr."],
+  gift2:    [".rr..rr.", "..rrrr..", "gggrrggg", "gggrrggg", ".ggrrgg.", ".ggrrgg.", ".ggrrgg."]
+};
+function sprite(name, cls = "") {
+  const rows = SPRITES[name];
+  const px = rows.flatMap((row, y) => [...row].map((ch, x) => ch === "." ? "" : `<path fill="${PALETTE[ch]}" d="M${x} ${y}h1v1h-1z"/>`)).join("");
+  return `<svg class="${cls}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${px}</svg>`;
+}
+
+const SHAPES = [["#5ad19a", "M0-9L9 7H-9Z"], ["#ff6b6b", "M0-8A8 8 0 1 1-.01-8Z"], ["#7db8ff", "M-7-7L7 7M7-7L-7 7"], ["#ff9ad5", "M-7-7H7V7H-7Z"]];
+function drawLights() {
+  const w = innerWidth, n = Math.max(6, Math.round(w / 78)), step = w / n;
+  let wire = "M0 10", bulbs = "";
+  for (let i = 0; i < n; i++) {
+    wire += ` Q${step * (i + .5)} 46 ${step * (i + 1)} 10`;
+    const [color, d] = SHAPES[i % 4];
+    bulbs += `<g class="bulb" transform="translate(${step * (i + .5)} 48)"><circle r="20" fill="${color}" opacity=".16"/><path d="${d}" fill="none" stroke="${color}" stroke-width="4"/></g>`;
+  }
+  $("lights").setAttribute("viewBox", `0 0 ${w} 74`);
+  $("lights").innerHTML = `<path d="${wire}" fill="none" stroke="#2d6b54" stroke-width="4"/>${bulbs}`;
+}
+
+/* ============ SNOW AND CONFETTI ============ */
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const sky = $("sky"), ctx = sky.getContext("2d");
+let flakes = [], confetti = [], last = 0, W = 0, H = 0;
+function sizeSky() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  sky.width = W * dpr; sky.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.min(90, Math.round(W * H / 14000));
+  flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, s: 2 + Math.floor(Math.random() * 3) * 2, v: 18 + Math.random() * 34, p: Math.random() * 6 }));
+}
+function paint(t) {
+  const dt = Math.min((t - last) / 1000, .05); last = t;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(255,255,255,.7)";
+  for (const f of flakes) {
+    f.y += f.v * dt; if (f.y > H) { f.y = -8; f.x = Math.random() * W; }
+    ctx.fillRect(Math.round(f.x + Math.sin(t / 1400 + f.p) * 12), Math.round(f.y), f.s, f.s);
+  }
+  confetti = confetti.filter(c => c.y < H + 30);
+  ctx.lineWidth = 4;
+  for (const c of confetti) {
+    c.vy += 420 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.va * dt;
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a); ctx.strokeStyle = c.shape[0]; ctx.stroke(new Path2D(c.shape[1])); ctx.restore();
+  }
+  if (!calm.matches) requestAnimationFrame(paint);
+}
+function celebrate() {
+  if (calm.matches) return;
+  box.append(sky);                          // draw over the popup, not behind it
+  for (let i = 0; i < 70; i++) confetti.push({ x: W / 2, y: H * .6, vx: (Math.random() - .5) * 900, vy: -250 - Math.random() * 550, a: 0, va: (Math.random() - .5) * 10, shape: SHAPES[i % 4] });
+}
+
+/* ============ SOUND ============ */
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private browsing */ } }
+};
+let soundOn = store.get("pc-sound") !== "off", audio;
+function play(notes) {                       // [[frequency, beats], ...]
+  if (!soundOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    let t = audio.currentTime + .02;
+    for (const [f, beats] of notes) {
+      const o = audio.createOscillator(), g = audio.createGain(), d = beats * .13;
+      o.type = "square"; o.frequency.value = f;
+      g.gain.setValueAtTime(.05, t); g.gain.linearRampToValueAtTime(0, t + d * .9);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + d); t += d;
+    }
+  } catch { /* no audio available */ }
+}
+const BLIP = [[660, .6], [880, .8]];
+const JINGLE = [[659, 1], [659, 1], [659, 2], [659, 1], [659, 1], [659, 2], [659, 1], [784, 1], [523, 1.5], [587, .5], [659, 3]];
+function showSound() { $("sound").textContent = "Sound: " + (soundOn ? "on" : "off"); $("sound").setAttribute("aria-pressed", soundOn); }
+$("sound").onclick = () => { soundOn = !soundOn; store.set("pc-sound", soundOn ? "on" : "off"); showSound(); play(BLIP); };
+
+/* ============ PICKING ============ */
+
+const box = $("box");
+let player = null, sending = false;
+// Test picks are stored separately so they never look like real ones later.
+const pickKey = p => (WEB3FORMS_KEY ? "pc-pick-" : "pc-test-") + p.id;
+
+function showPlayers() {
+  $("players").innerHTML = "";
+  PLAYERS.forEach((p, i) => {
+    const b = document.createElement("button"), had = store.get(pickKey(p));
+    b.type = "button"; b.className = "player"; b.style.setProperty("--side", p.side);
+    b.innerHTML = `${sprite(p.sprite)}<strong>${p.name}</strong><small>${had ? "Picked " + had : "Player " + (i + 1)}</small>`;
+    b.onclick = () => { play(BLIP); location.hash = p.id; };
+    $("players").append(b);
+  });
+}
+
+function showGrid() {
+  const mine = store.get(pickKey(player));
+  $("pickTitle").textContent = `${player.name}, choose your controller`;
+  $("pickNote").textContent = mine ? `You picked ${mine}. Changed your mind? Pick another one.` : "Tap one to see it up close.";
+  $("swap").textContent = `Not ${player.name}? Go back`;
+  $("grid").innerHTML = "";
+  for (const c of COLORS) {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.className = "card" + (c.name === mine ? " mine" : "");
+    b.innerHTML = `${controller(c)}<b>${c.name}</b><span>${c.look}</span>${c.soon ? `<span class="soon">${c.soon}</span>` : ""}`;
+    b.onclick = () => { play(BLIP); ask(c); };
+    li.append(b); $("grid").append(li);
+  }
+}
+
+function route() {
+  if (box.open) box.close();
+  player = PLAYERS.find(p => p.id === location.hash.slice(1).toLowerCase()) || null;
+  $("who").hidden = !!player; $("pick").hidden = !player;
+  if (player) { showGrid(); $("pickTitle").focus({ preventScroll: true }); } else showPlayers();
+  scrollTo(0, 0);
+}
+$("swap").onclick = () => { location.hash = ""; };
+
+function fillBox(title, lines, actions) {
+  $("boxTitle").textContent = title;
+  $("boxText").replaceChildren(...lines.map(([text, cls]) => Object.assign(document.createElement("p"), { textContent: text, className: cls || "" })));
+  $("boxActions").replaceChildren(...actions.map(([label, cls, fn]) => Object.assign(document.createElement("button"), { type: "button", textContent: label, className: "btn " + cls, onclick: fn })));
+}
+
+function ask(c, problem) {
+  box.classList.remove("won");
+  if (!problem) $("boxArt").innerHTML = controller(c);
+  const lines = [[c.look]];
+  if (c.soon) lines.push([`This one isn't out yet. You'd have to wait until ${c.soon.replace("Out ", "")}.`]);
+  if (problem) lines.push([`That didn't send. Check your internet and try again, or tell ${GIVER} yourself.`, "problem"]);
+  const actions = [[problem ? "Try again" : "Lock it in", "go", () => send(c)]];
+  if (problem) actions.push(["Share my pick", "alt", e => share(c, e.target)]);
+  actions.push(["Keep looking", "alt", () => box.close()]);
+  fillBox(c.name, lines, actions);
+  if (!box.open) box.showModal();
+}
+
+async function share(c, button) {
+  const text = `${player.name} picked the ${c.name} PS5 controller!`;
+  try {
+    if (navigator.share) await navigator.share({ text });
+    else { await navigator.clipboard.writeText(text); button.textContent = "Copied! Paste it in a text"; }
+  } catch { /* closed the share sheet */ }
+}
+
+async function send(c) {
+  if (sending) return;
+  sending = true;
+  const who = player, before = store.get(pickKey(who));
+  const buttons = [...$("boxActions").children];
+  buttons.forEach(b => b.disabled = true); buttons[0].textContent = "Sending...";
+  let ok = false;
+  try {
+    if (!WEB3FORMS_KEY) { await new Promise(r => setTimeout(r, 500)); ok = true; }
+    else {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST", signal: stop.signal,
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `${who.name} picked ${c.name}`,
+          from_name: "Controller Picker",
+          player: who.name, controller: c.name,
+          previous_pick: before && before !== c.name ? before : "none",
+          note: c.soon || "none"
+        })
+      });
+      const reply = await res.json();
+      clearTimeout(timer);
+      ok = res.ok && reply.success === true;
+    }
+  } catch { ok = false; }
+  sending = false;
+  if (ok) store.set(pickKey(who), c.name);
+  if (player !== who) { if (!player) showPlayers(); return; }   // they went back while it was sending
+  if (ok) showGrid();
+  if (!box.open) { if (ok) return; $("boxArt").innerHTML = controller(c); }
+  if (!ok) { ask(c, true); return; }
+  box.classList.add("won");
+  fillBox("Locked in!", [
+    [`${who.name}, you picked ${c.name}.`],
+    [WEB3FORMS_KEY ? `${GIVER} has been told.` : "Test mode: nothing was sent.", WEB3FORMS_KEY ? "" : "problem"]
+  ], [["Done", "go", () => { box.close(); location.hash = ""; }]]);
+  play(JINGLE); celebrate();
+}
+box.addEventListener("close", () => document.body.prepend(sky));
+box.addEventListener("cancel", e => { if (sending) e.preventDefault(); });
+
+/* ============ START ============ */
+
+$("test").hidden = !!WEB3FORMS_KEY;
+$("decoL").innerHTML = sprite("tree") + sprite("gift", "small");
+$("decoR").innerHTML = sprite("gift2", "small") + sprite("tree");
+showSound(); drawLights(); sizeSky(); route();
+addEventListener("hashchange", route);
+addEventListener("resize", () => { drawLights(); sizeSky(); if (calm.matches) paint(0); });
+requestAnimationFrame(paint);
+</script>
+</body>
+</html>
